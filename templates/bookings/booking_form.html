@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Book {{ option.type }} | Travel Booking App{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold mb-1 text-dark">Confirm Your Booking</h3>
+            <p class="text-muted">Review your travel details below</p>
+        </div>
+        
+        <div class="card shadow-sm border-0 rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3 border shadow-sm" style="width: 50px; height: 50px;">
+                        {% if option.type == 'Flight' %}<i class="bi bi-airplane-fill text-primary fs-4"></i>
+                        {% elif option.type == 'Train' %}<i class="bi bi-train-front-fill text-success fs-4"></i>
+                        {% else %}<i class="bi bi-bus-front-fill text-warning fs-4"></i>{% endif %}
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{{ option.type }}</h5>
+                        <span class="text-muted small">One-way trip</span>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <h3 class="text-success fw-bold mb-0">${{ option.price }}</h3>
+                    <span class="small text-muted fw-medium">per seat</span>
+                </div>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <div class="row text-center mb-4">
+                    <div class="col-5">
+                        <h4 class="fw-bold mb-1 text-dark">{{ option.source }}</h4>
+                    </div>
+                    <div class="col-2 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-arrow-right text-muted fs-3"></i>
+                    </div>
+                    <div class="col-5">
+                        <h4 class="fw-bold mb-1 text-dark">{{ option.destination }}</h4>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3 p-3 border shadow-sm d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block text-uppercase fw-bold lh-1 mb-1" style="font-size: 0.75rem;">Departure</small>
+                        <strong class="text-dark"><i class="bi bi-clock text-primary me-1"></i> {{ option.datetime|date:"M j, Y • g:i A" }}</strong>
+                    </div>
+                    <div class="text-end border-start ps-3">
+                        <small class="text-muted d-block text-uppercase fw-bold lh-1 mb-1" style="font-size: 0.75rem;">Available</small>
+                        <strong class="{% if option.available_seats < 10 %}text-danger{% else %}text-success{% endif %}"><i class="bi bi-person-check me-1"></i> {{ option.available_seats }} Seats</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">How many seats do you need?</label>
+                        <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-people text-primary"></i></span>
+                            <input type="number" name="seats" class="form-control border-start-0" min="1" max="{{ option.available_seats }}" required value="1" id="seatInput">
+                        </div>
+                        <div class="form-text mt-2"><i class="bi bi-info-circle me-1"></i>You can book up to {{ option.available_seats }} seats for this option.</div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                        <a href="{% url 'travel_home' %}" class="btn btn-light text-muted fw-bold rounded-pill px-4 shadow-sm border">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow-sm">Confirm Booking <i class="bi bi-check-circle ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
